@@ -39,6 +39,19 @@ pytest
 ## How I used AI
 AI (Claude) helped write the test code, the practice app, and BUG-002, used openly, the way AI-assisted QA teams work. My part: working out and verifying expected results against the spec, triaging failures (real bug or bad test?), writing BUG-001, and reviewing everything before it ships.
 
+## Project 2: API testing (Open-Meteo weather API)
+`api-tests/` tests a **live, public REST API** with Python + `requests` + pytest, against a written spec (`api-tests/SPEC.md`).
+
+**Result:** 17 tests, 15 pass, 2 fail on 2 real issues found in the production API ([API-001](bug-reports/API-001-missing-latitude-message.md), [API-002](bug-reports/API-002-error-leaks-internal-names.md): misleading and internal-detail-leaking error messages).
+
+- Boundary tests on every input limit (latitude ±90, longitude ±180, forecast days 0–16), plus just-outside values
+- Response structure checks (24 hourly values per day, matching list lengths)
+- Data consistency: °F values must equal °C values converted
+- Error contract: bad input must return HTTP 400 with `{"error": true, "reason": ...}`
+- Expected behavior was confirmed with real requests before writing tests. AI (Claude) typed most of this suite; I designed the latitude boundary test (value and expected message) and reviewed every expected result.
+
+Run: `pytest api-tests -v`
+
 ## TypeScript version (in progress)
 `ts-tests/` has the same tests being converted to TypeScript (`@playwright/test`), because many QA teams use TypeScript. Tests are converted with AI help; I walk through each one line by line and check the expected values against the spec. Run with `cd ts-tests && npm install && npx playwright test`.
 
